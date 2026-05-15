@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Benvenuto Demetrio! 🍼</title>
+
+  <!-- Google Fonts: Cormorant Garamond (display) + Lato (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;0,600;1,300;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet" />
+
+  <!-- canvas-confetti CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+  <style>
+    /* ─── RESET & VARIABLES ────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:     #f4f8fd;       /* sfondo generale: bianco-azzurro ghiaccio */
+      --blush:     #ddeef8;       /* azzurro polvere chiaro */
+      --powder:    #c8e3f4;       /* azzurro cielo medio */
+      --gold:      #5b9ec9;       /* blu accento principale */
+      --gold-lt:   #89bfdf;       /* blu accento chiaro */
+      --gold-pale: #d8edf7;       /* azzurro palissandro pallido */
+      --dust:      #a0c8e0;       /* grigio-azzurro */
+      --ink:       #1e3a52;       /* blu notte – testi principali */
+      --ink-lt:    #5a7a92;       /* blu grigio – testi secondari */
+      --white:     #ffffff;
+
+      --radius-card: 28px;
+      --radius-btn:  14px;
+      --shadow-card: 0 20px 60px rgba(30,58,82,.13), 0 4px 16px rgba(30,58,82,.08);
+      --shadow-btn:  0 8px 24px rgba(91,158,201,.35);
+    }
+
+    /* ─── BACKGROUND ───────────────────────────────────────────── */
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 16px 48px;
+      font-family: 'Lato', sans-serif;
+      color: var(--ink);
+      background: var(--cream);
+      overflow-x: hidden;
+    }
+
+    /* Subtle dot-grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(200,227,244,.60) 0%, transparent 45%),
+        radial-gradient(circle at 82% 88%, rgba(180,215,240,.50) 0%, transparent 45%),
+        radial-gradient(circle 1px at 50% 50%, rgba(91,158,201,.15) 1px, transparent 0);
+      background-size: auto, auto, 28px 28px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ─── CARD ──────────────────────────────────────────────────── */
+    .card {
+      position: relative;
+      z-index: 1;
+      background: var(--white);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 48px 44px 44px;
+      max-width: 480px;
+      width: 100%;
+      text-align: center;
+      border: 1px solid rgba(91,158,201,.20);
+    }
+
+    /* thin gold top bar */
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 10%; right: 10%;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--gold), var(--gold-lt), var(--gold), transparent);
+      border-radius: 0 0 4px 4px;
+    }
+
+    /* ─── HEADER ────────────────────────────────────────────────── */
+    .ornament {
+      font-size: 2rem;
+      letter-spacing: .15em;
+      color: var(--gold);
+      margin-bottom: 10px;
+      opacity: .75;
+    }
+
+    .card-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 500;
+      font-size: clamp(1.75rem, 6vw, 2.35rem);
+      line-height: 1.2;
+      color: var(--ink);
+      letter-spacing: .01em;
+      margin-bottom: 10px;
+    }
+
+    .card-title em {
+      font-style: italic;
+      color: var(--gold);
+    }
+
+    .card-subtitle {
+      font-size: .9rem;
+      font-weight: 300;
+      color: var(--ink-lt);
+      letter-spacing: .03em;
+      margin-bottom: 32px;
+      line-height: 1.6;
+    }
+
+    /* ─── SCRATCH AREA WRAPPER ──────────────────────────────────── */
+    .scratch-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      margin: 0 auto 28px;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(30,58,82,.15), 0 0 0 1px rgba(91,158,201,.25);
+      cursor: crosshair;
+      /* prevents long-press context menu on mobile */
+      -webkit-user-select: none;
+      user-select: none;
+      touch-action: none;
+    }
+
+    /* ── Hidden gift content (below the scratch layer) ── */
+    .gift-content {
+      background: linear-gradient(145deg, var(--powder) 0%, var(--gold-pale) 100%);
+      padding: 36px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .gift-icon {
+      font-size: 2.8rem;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-6px); }
+    }
+
+    .gift-label {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: .04em;
+    }
+
+/* ── Amazon button ── */
+    .btn-amazon {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #e47911 0%, #ff9900 50%, #e47911 100%);
+      background-size: 200% 200%;
+      color: var(--white);
+      font-family: 'Lato', sans-serif;
+      font-weight: 700;
+      font-size: .95rem;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: 15px 28px;
+      border-radius: var(--radius-btn);
+      box-shadow: 0 8px 24px rgba(228,121,17,.40);
+      border: none;
+      cursor: pointer;
+      transition: transform .2s, box-shadow .2s, background-position .4s;
+      animation: shimmer-btn 3s ease infinite;
+    }
+
+    @keyframes shimmer-btn {
+      0%, 100% { background-position: 0% 50%; }
+      50%       { background-position: 100% 50%; }
+    }
+
+    .btn-amazon:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 12px 32px rgba(228,121,17,.55);
+    }
+
+    .btn-amazon svg { flex-shrink: 0; }
+
+    .gift-note {
+      font-size: .78rem;
+      color: var(--ink-lt);
+      font-style: italic;
+    }
+
+    /* ── Canvas (scratch layer, positioned on top) ── */
+    #scratchCanvas {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 18px;
+    }
+
+    /* ─── HINT TEXT ─────────────────────────────────────────────── */
+    .hint {
+      font-size: .8rem;
+      color: var(--ink-lt);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      transition: opacity .6s;
+    }
+
+    .hint.hidden { opacity: 0; pointer-events: none; }
+
+    /* ─── PROGRESS BAR ──────────────────────────────────────────── */
+    .progress-track {
+      width: 100%;
+      max-width: 340px;
+      margin: 0 auto 28px;
+      height: 4px;
+      background: var(--blush);
+      border-radius: 4px;
+      overflow: hidden;
+      transition: opacity .6s;
+    }
+
+    .progress-track.hidden { opacity: 0; }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--dust), var(--gold));
+      border-radius: 4px;
+      transition: width .15s ease;
+    }
+
+    /* ─── FOOTER ────────────────────────────────────────────────── */
+    .footer {
+      margin-top: 4px;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1rem;
+      color: var(--ink-lt);
+      letter-spacing: .02em;
+    }
+
+    /* ─── COLLEAGUES LIST ─────────────────────────────────────────── */
+    .colleagues {
+      margin-top: 28px;
+      border-top: 1px solid rgba(91,158,201,.20);
+      padding-top: 22px;
+    }
+
+    .colleagues-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: .9rem;
+      font-weight: 600;
+      color: var(--ink-lt);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .colleagues-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      justify-content: center;
+    }
+
+    .colleague-tag {
+      background: linear-gradient(135deg, var(--gold-pale), var(--blush));
+      border: 1px solid rgba(91,158,201,.30);
+      border-radius: 20px;
+      padding: 5px 13px;
+      font-size: .78rem;
+      font-weight: 400;
+      color: var(--ink);
+      letter-spacing: .01em;
+      white-space: nowrap;
+    }
+
+    /* ─── REVEALED STATE (full card glow) ───────────────────────── */
+    .card.revealed {
+      box-shadow: var(--shadow-card), 0 0 0 3px rgba(91,158,201,.30);
+      transition: box-shadow .8s ease;
+    }
+
+    /* ─── RESPONSIVE ─────────────────────────────────────────────── */
+    @media (max-width: 400px) {
+      .card { padding: 36px 22px 36px; }
+      .btn-paypal { font-size: .85rem; padding: 13px 20px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ═══════════════════════════════ CARD ═══════════════════════ -->
+  <div class="card" id="mainCard">
+
+    <!-- Header -->
+    <div class="ornament">🌙 &nbsp; ⭐ &nbsp; 🌙</div>
+    <h1 class="card-title">Benvenuto al mondo,<br><em>Demetrio!</em></h1>
+    <p class="card-subtitle">Un pensiero speciale per te<br>da tutto il team!</p>
+
+    <!-- Scratch hint -->
+    <p class="hint" id="hintText">🍼 &nbsp; Gratta per scoprire il regalo</p>
+
+    <!-- Scratch area -->
+    <div class="scratch-wrapper" id="scratchWrapper">
+
+      <!-- Content revealed underneath -->
+      <div class="gift-content">
+        <div class="gift-icon">🎁🛍️</div>
+        <div class="gift-label">Il tuo Buono Amazon è qui!</div>
+
+        <!--
+          ╔══════════════════════════════════════════════════════╗
+          ║  ⚠  SOSTITUISCI "IL_TUO_LINK_AMAZON" con il link    ║
+          ║     del buono Amazon reale                           ║
+          ╚══════════════════════════════════════════════════════╝
+        -->
+        <a class="btn-amazon"
+           href="https://www.amazon.it/g/VAFY22DF8JATBP?t=SvL"
+           target="_blank"
+           rel="noopener noreferrer">
+          <!-- Amazon icon -->
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M13.958 10.09c0 1.232.029 2.256-.591 3.351-.502.891-1.301 1.438-2.186 1.438-1.214 0-1.922-.924-1.922-2.292 0-2.692 2.415-3.182 4.699-3.182v.685zm3.186 7.705c-.209.189-.512.201-.748.074-1.052-.872-1.238-1.276-1.814-2.106-1.734 1.767-2.962 2.297-5.209 2.297-2.66 0-4.731-1.641-4.731-4.925 0-2.565 1.391-4.309 3.37-5.164 1.715-.754 4.11-.891 5.942-1.099v-.41c0-.753.06-1.642-.384-2.294-.385-.579-1.124-.819-1.775-.819-1.205 0-2.277.618-2.54 1.897-.054.285-.261.567-.549.582l-3.061-.333c-.259-.056-.548-.266-.472-.66C6.337 2.35 9.478 1.5 12.287 1.5c1.438 0 3.316.381 4.449 1.468 1.438 1.346 1.301 3.142 1.301 5.095v4.613c0 1.387.576 1.995 1.118 2.742.19.268.233.589-.01.787-.606.506-1.686 1.443-2.279 1.968l.278.622zm3.661 1.836C19.614 21.265 16.932 22.5 14.52 22.5c-3.223 0-6.106-1.191-8.294-3.175-.172-.156-.018-.369.188-.248 2.363 1.374 5.284 2.199 8.306 2.199 2.037 0 4.276-.422 6.338-1.299.311-.131.571.204.347.454zm.893-1.02c-.236-.303-1.558-.143-2.152-.072-.181.022-.208-.136-.046-.25 1.054-.741 2.781-.527 2.982-.279.2.25-.052 1.978-1.042 2.803-.152.127-.297.06-.229-.107.222-.554.72-1.793.487-2.095z"/>
+          </svg>
+          Ritira il tuo Buono Amazon
+        </a>
+
+        <p class="gift-note">Toccando il pulsante accederai al tuo buono Amazon</p>
+      </div>
+
+      <!-- Canvas overlay (scratch layer) -->
+      <canvas id="scratchCanvas"></canvas>
+    </div>
+
+    <!-- Progress bar -->
+    <div class="progress-track" id="progressTrack">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <!-- Colleagues list -->
+    <div class="colleagues">
+      <p class="colleagues-title">Con affetto, dai tuoi colleghi</p>
+      <div class="colleagues-grid">
+        <span class="colleague-tag">Francesco Rosario Caiazzo</span>
+        <span class="colleague-tag">Francesco Cariello</span>
+        <span class="colleague-tag">Fabiana Laurenzi</span>
+        <span class="colleague-tag">Barbara Di Chiaro</span>
+        <span class="colleague-tag">Marisa Soprano</span>
+        <span class="colleague-tag">Mary Ann Vasquez Rodriguez</span>
+        <span class="colleague-tag">Vittorio Panariello</span>
+        <span class="colleague-tag">Andrea De Cesare</span>
+        <span class="colleague-tag">Pasquale Cocchiero</span>
+        <span class="colleague-tag">Vincenzo Viglietti</span>
+        <span class="colleague-tag">Nicola Fanelli</span>
+        <span class="colleague-tag">Vincenzo Asaro</span>
+        <span class="colleague-tag">Valentina Di Marco</span>
+        <span class="colleague-tag">Natalia Ciaramella</span>
+        <span class="colleague-tag">Maurizio Zuppardi</span>
+        <span class="colleague-tag">Noemi Ester Busà</span>
+        <span class="colleague-tag">Luca Biscardi</span>
+        <span class="colleague-tag">Simone Catalano</span>
+        <span class="colleague-tag">Lucia Priolo</span>
+      </div>
+    </div>
+  </div><!-- /card -->
+
+
+  <!-- ═══════════════════════════════ SCRIPT ══════════════════════ -->
+  <script>
+    /* ──────────────────────────────────────────────────────────────
+       CONFIGURAZIONE
+    ────────────────────────────────────────────────────────────── */
+    const REVEAL_THRESHOLD = 0.50;   // 50% grattato → rivelazione
+    const BRUSH_RADIUS     = 28;     // px – raggio del "pennello"
+    const SAMPLE_STEP      = 4;      // campionamento pixel (più alto = più veloce)
+
+    /* ──────────────────────────────────────────────────────────────
+       RIFERIMENTI DOM
+    ────────────────────────────────────────────────────────────── */
+    const wrapper       = document.getElementById('scratchWrapper');
+    const canvas        = document.getElementById('scratchCanvas');
+    const ctx           = canvas.getContext('2d');
+    const hintText      = document.getElementById('hintText');
+    const progressTrack = document.getElementById('progressTrack');
+    const progressFill  = document.getElementById('progressFill');
+    const mainCard      = document.getElementById('mainCard');
+
+    let isDrawing  = false;   // pennello attivo
+    let isRevealed = false;   // già rivelato?
+
+    /* ──────────────────────────────────────────────────────────────
+       INIZIALIZZAZIONE CANVAS
+       Ridisegna ogni volta che il wrapper cambia dimensione (resize).
+    ────────────────────────────────────────────────────────────── */
+    function initCanvas() {
+      const rect = wrapper.getBoundingClientRect();
+      canvas.width  = rect.width;
+      canvas.height = rect.height;
+      drawScratchLayer();
+    }
+
+    /* ──────────────────────────────────────────────────────────────
+       DISEGNA STRATO ARGENTATO / DORATO
+    ────────────────────────────────────────────────────────────── */
+    function drawScratchLayer() {
+      const w = canvas.width;
+      const h = canvas.height;
+
+      /* Gradiente base argento-azzurro metallico */
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0.00, '#b0c8dc');
+      grad.addColorStop(0.25, '#ccdded');
+      grad.addColorStop(0.50, '#a0bcd0');
+      grad.addColorStop(0.75, '#c0d8e8');
+      grad.addColorStop(1.00, '#90b0c8');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      /* Lustrino scintillante: piccoli cerchi semitrasparenti */
+      for (let i = 0; i < 120; i++) {
+        const x  = Math.random() * w;
+        const y  = Math.random() * h;
+        const r  = Math.random() * 3 + 0.5;
+        const a  = Math.random() * 0.6 + 0.2;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255,255,240,${a})`;
+        ctx.fill();
+      }
+
+      /* Testo sovrapposto */
+      ctx.save();
+      ctx.globalAlpha = 0.9;
+      ctx.font = `bold ${Math.max(14, w * 0.055)}px 'Lato', sans-serif`;
+      ctx.textAlign    = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle    = 'rgba(30,70,110,0.65)';
+      ctx.fillText('🍼  Gratta qui per il regalo!', w / 2, h / 2 + 2);
+      ctx.fillStyle = 'rgba(220,240,255,0.50)';
+      ctx.fillText('🍼  Gratta qui per il regalo!', w / 2, h / 2 - 1);
+      ctx.restore();
+    }
+
+    /* ──────────────────────────────────────────────────────────────
+       SCRATCH: rimuovi strato con "destination-out"
+    ────────────────────────────────────────────────────────────── */
+    function scratch(x, y) {
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath();
+      ctx.arc(x, y, BRUSH_RADIUS, 0, Math.PI * 2);
+      ctx.fill();
+
+      /* Calcola percentuale grattata */
+      const pct = getScratchedPercent();
+      progressFill.style.width = Math.min(pct * 100, 100) + '%';
+
+      if (!isRevealed && pct >= REVEAL_THRESHOLD) {
+        revealAll();
+      }
+    }
+
+    /* ──────────────────────────────────────────────────────────────
+       CALCOLA PERCENTUALE PIXEL TRASPARENTI
+    ────────────────────────────────────────────────────────────── */
+    function getScratchedPercent() {
+      const data     = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let transparent = 0;
+      let total       = 0;
+
+      /* Campionamento: analizza ogni SAMPLE_STEP-esimo pixel (alfa) */
+      for (let i = 3; i < data.length; i += 4 * SAMPLE_STEP) {
+        if (data[i] < 128) transparent++;
+        total++;
+      }
+      return total ? transparent / total : 0;
+    }
+
+    /* ──────────────────────────────────────────────────────────────
+       RIVELAZIONE COMPLETA
+    ────────────────────────────────────────────────────────────── */
+    function revealAll() {
+      isRevealed = true;
+
+      /* Fade out del canvas */
+      canvas.style.transition = 'opacity 0.6s ease';
+      canvas.style.opacity    = '0';
+      setTimeout(() => { canvas.style.display = 'none'; }, 620);
+
+      /* Nascondi elementi di supporto */
+      hintText.classList.add('hidden');
+      progressTrack.classList.add('hidden');
+
+      /* Glow sul card */
+      mainCard.classList.add('revealed');
+
+      /* 🎉 Confetti! */
+      launchConfetti();
+    }
+
+    /* ──────────────────────────────────────────────────────────────
+       CONFETTI
+    ────────────────────────────────────────────────────────────── */
+    function launchConfetti() {
+      const colors = ['#5b9ec9', '#89bfdf', '#c8e3f4', '#ffffff', '#3a82b5', '#b0d4ec', '#e0f0fb'];
+
+      /* Prima salva */
+      confetti({
+        particleCount: 120,
+        spread: 80,
+        origin: { y: 0.55 },
+        colors,
+        scalar: 1.1
+      });
+
+      /* Seconda salva con delay */
+      setTimeout(() => {
+        confetti({
+          particleCount: 80,
+          angle: 60,
+          spread: 60,
+          origin: { x: 0, y: 0.6 },
+          colors
+        });
+        confetti({
+          particleCount: 80,
+          angle: 120,
+          spread: 60,
+          origin: { x: 1, y: 0.6 },
+          colors
+        });
+      }, 400);
+    }
+
+    /* ──────────────────────────────────────────────────────────────
+       COORDINATE RELATIVE AL CANVAS
+    ────────────────────────────────────────────────────────────── */
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width  / rect.width;
+      const scaleY = canvas.height / rect.height;
+
+      if (e.touches) {
+        const t = e.touches[0];
+        return {
+          x: (t.clientX - rect.left) * scaleX,
+          y: (t.clientY - rect.top)  * scaleY
+        };
+      }
+      return {
+        x: (e.clientX - rect.left) * scaleX,
+        y: (e.clientY - rect.top)  * scaleY
+      };
+    }
+
+    /* ──────────────────────────────────────────────────────────────
+       EVENTI MOUSE
+    ────────────────────────────────────────────────────────────── */
+    canvas.addEventListener('mousedown', e => {
+      if (isRevealed) return;
+      isDrawing = true;
+      const p = getPos(e);
+      scratch(p.x, p.y);
+    });
+
+    canvas.addEventListener('mousemove', e => {
+      if (!isDrawing || isRevealed) return;
+      const p = getPos(e);
+      scratch(p.x, p.y);
+    });
+
+    window.addEventListener('mouseup', () => { isDrawing = false; });
+
+    /* ──────────────────────────────────────────────────────────────
+       EVENTI TOUCH (mobile)
+    ────────────────────────────────────────────────────────────── */
+    canvas.addEventListener('touchstart', e => {
+      if (isRevealed) return;
+      e.preventDefault();
+      isDrawing = true;
+      const p = getPos(e);
+      scratch(p.x, p.y);
+    }, { passive: false });
+
+    canvas.addEventListener('touchmove', e => {
+      if (!isDrawing || isRevealed) return;
+      e.preventDefault();
+      const p = getPos(e);
+      scratch(p.x, p.y);
+    }, { passive: false });
+
+    canvas.addEventListener('touchend', () => { isDrawing = false; });
+
+    /* ──────────────────────────────────────────────────────────────
+       INIT + RESIZE
+    ────────────────────────────────────────────────────────────── */
+    initCanvas();
+
+    /* Ridisegna se la finestra cambia dimensione (solo prima della rivelazione) */
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      if (isRevealed) return;
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(initCanvas, 150);
+    });
+  </script>
+
+</body>
+</html>
